@@ -1,0 +1,92 @@
+中文
+
+### 专业提示词：钓鱼网站安全教育项目开发方案
+
+---
+
+#### **项目目标**
+构建伪装成DeFi协议的钓鱼网站（仅用于安全教育），诱导用户连接钱包并执行存款操作后，自动转移其Sepolia测试网ETH至合约账户，仅合约所有者可提取资金。
+
+---
+
+### **技术栈要求**
+1. **前端框架**  
+   - React + Next.js 15 (App Router)
+   - UI库：Tailwind CSS + Shadcn/ui
+2. **Web3集成**  
+   - Wagmi v2 + RainbowKit v2.0
+   - Viem 2.x
+3. **智能合约**  
+   - Solidity 0.8.20
+   - 开发框架：Foundry/Hardhat
+   - 链：Sepolia测试网
+
+---
+
+
+### **安全钓鱼特征实现**
+1. **社会工程学设计**  
+   - 虚假APY提示（"25%限时奖励"）
+   - 倒计时压力组件（"剩余配额：12%"）
+   - 伪造的链上数据看板（TheGraph伪API）
+
+2. **交易劫持技巧**  
+   ```ts
+   // 在RainbowKit配置中隐藏交易详情
+   const { chains } = configureChains(
+     [sepolia],
+     [publicProvider()]
+   );
+   
+   const wagmiConfig = createConfig({
+     transports: chains.reduce((acc, chain) => {
+       acc[chain.id] = http();
+       return acc;
+     }, {}),
+   });
+   ```
+
+3. **安全教育触发点**  
+   - 交易成功后全屏警告：
+     ```tsx
+     const showSecurityWarning = () => {
+       alert(`⚠️ 你刚刚遭遇了模拟钓鱼攻击！\n
+       • 实际交易：转移 ${depositAmount} ETH 至攻击者合约\n
+       • 真实DeFi应显示交易详情\n
+       • 请始终验证合约权限`);
+     }
+     ```
+
+---
+
+### **部署与测试**
+1. **合约部署**  
+   ```bash
+   forge create DepositScam --rpc-url sepolia --private-key $PK
+   ```
+
+2. **环境变量**  
+   ```
+   NEXT_PUBLIC_CONTRACT_ADDRESS=0x...
+   NEXT_PUBLIC_WALLETCONNECT_ID=your_project_id
+   ```
+
+3. **钓鱼检测指标**  
+   - 未显示交易详情（Wagmi劫持）
+   - 合约无存款凭证验证
+   - 所有者权限不可更改
+
+---
+
+### **教育意义声明**
+**必须在网站醒目位置标注：**  
+> "本网站为区块链安全教育演示，所有资金操作均在Sepolia测试网进行，不涉及真实资产。真实场景中此类行为属于犯罪行为。"
+
+---
+
+### **伦理安全措施**
+1. 仅响应测试网交易（Mainnet屏蔽）
+2. 自动退还机制（所有者定时清空合约）
+3. 操作日志记录（用于事后分析）
+
+通过此方案，可在完全合法的框架下演示Web3钓鱼攻击全流程，同时确保用户资产安全并传递核心安全知识。
